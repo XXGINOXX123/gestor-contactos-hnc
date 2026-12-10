@@ -34,3 +34,22 @@ Copia este bloque al final del archivo por cada evento real, en orden cronológi
   - Corregido (error de Claude Project): su prompt esperaba `exit=1` en `git check-ignore -v .env.example`; Claude Code explicó que con `-v` el patrón negado `!.env.example` devuelve 0. Además, el prompt usaba `$LASTEXITCODE` (PowerShell) y el agente ejecuta en Git Bash, así que se usó `$?`.
 - **Evidencia:** `git check-ignore -v` → 7/7 rutas sensibles ignoradas; `git status --short` → `?? .env.example`; `git check-ignore -q .env.example` → exit=1; `git ls-remote origin` → vacío.
 - **Commit:** `chore: inicializa repositorio con reglas del agente, decisiones F0 y plantilla de ai-log` (el hash se anotará en la entrada F1)
+
+### 2026-12-10 12:30 — F1
+
+- **Fecha/hora (Lima):** 2026-12-10, 10:45–12:30
+- **Fase:** F1 · Esqueleto Django, login/logout, sesión persistente y seed_demo
+- **Herramienta:** Claude Project (Opus) · Claude Code (VS Code; ejecuta en PowerShell, no en Git Bash como asumía CLAUDE.md)
+- **Qué pedí:** a Claude Project, mini-spec y prompt de F1; a Claude Code, crear docs/specs/F1-auth-sesion.md e implementarla. Commit de F0: 6ce86a8.
+- **Qué propuso la IA:** Claude Code creó settings por .env (django-environ), LoginRequiredMiddleware, Argon2, min_length=12, sesión en BD con cookie de 14 días, SQLite con WAL e IMMEDIATE, login/logout, seed_demo y 14 tests. Además: dos `__init__.py` en management/ (necesarios para el comando), ruta de SQLite anclada a BASE_DIR, campo oculto `next` y tests extra (cookie, borrado de la sesión anónima, contraseña nunca impresa).
+- **Aceptado / Corregido / Descartado y por qué:**
+  - Corregido (error de Claude Project): la spec pedía `{{ form }}` y `form.non_field_errors`, lo que muestra el error dos veces; Claude Code lo detectó y renderizó los campos uno a uno.
+  - Descartado: el conftest.py que sugirió Claude Code para tests sin .env; basta con documentar `copy .env.example .env` en el README.
+  - Aprobé cada archivo y comando uno a uno (opción "Yes"); rechacé los permisos amplios ("allow all edits" y permiso permanente para .venv/Scripts/python) porque un script de Python podría leer .env.
+  - Rechacé que la extensión de Python de VS Code inyectara .env en las terminales, para no exponer secretos a la terminal del agente.
+- **Incidentes reales y cómo los resolví:**
+  - El primer `pip install` se ejecutó con la .venv desactivada y se instaló en el Python global ("Defaulting to user installation"); lo repetí dentro de la .venv.
+  - La SECRET_KEY quedó visible dos veces en capturas (y la primera contenía `$`); la regeneré con `secrets.token_urlsafe(50) | clip` para que no aparezca en pantalla.
+  - Pegué por error la clave en .env.example; `git status` mostró `M .env.example` y lo revertí con `git restore` antes de cualquier commit.
+- **Evidencia:** Python 3.14.0 compatible (wheels cp314 de Pillow y cffi). `check` → sin problemas; `makemigrations --check` → No changes detected; `pytest` → 14 passed; `PRAGMA foreign_keys` → 1; `journal_mode` → wal; findstr confirma middleware, Argon2, min_length 12 y cookies fijas, sin `|safe` ni admin; sin BOM; `git status --ignored` → .env, db.sqlite3 y .venv ignorados; seed_demo → "Usuario demo creado: demo"; prueba manual 5/5 (redirección al login, login, la sesión sobrevive al reinicio de runserver, logout POST, error genérico).
+- **Commit:** `feat: agrega esqueleto Django con login, logout y sesión persistente en BD`
