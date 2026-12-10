@@ -53,3 +53,19 @@ Copia este bloque al final del archivo por cada evento real, en orden cronológi
   - Pegué por error la clave en .env.example; `git status` mostró `M .env.example` y lo revertí con `git restore` antes de cualquier commit.
 - **Evidencia:** Python 3.14.0 compatible (wheels cp314 de Pillow y cffi). `check` → sin problemas; `makemigrations --check` → No changes detected; `pytest` → 14 passed; `PRAGMA foreign_keys` → 1; `journal_mode` → wal; findstr confirma middleware, Argon2, min_length 12 y cookies fijas, sin `|safe` ni admin; sin BOM; `git status --ignored` → .env, db.sqlite3 y .venv ignorados; seed_demo → "Usuario demo creado: demo"; prueba manual 5/5 (redirección al login, login, la sesión sobrevive al reinicio de runserver, logout POST, error genérico).
 - **Commit:** `feat: agrega esqueleto Django con login, logout y sesión persistente en BD`
+
+### 2026-12-10 16:40 — F2a
+
+- **Fecha/hora (Lima):** 2026-12-10, 16:05–16:40
+- **Fase:** F2a · Modelos Contact/ContactPhone/ContactEmail, constraints en BD y validadores
+- **Herramienta:** Claude Project (Opus) · Claude Code (VS Code, PowerShell)
+- **Qué pedí:** a Claude Project, dividir F2 en F2a (modelos) y F2b (CRUD), y la spec F2a; a Claude Code, crear docs/specs/F2a-modelos.md e implementarla. Último commit de F1: ba8fd67.
+- **Qué propuso la IA:** Claude Code creó 3 modelos, 8 constraints (CHECK de DNI, unique parcial de DNI activo, tipo válido, nombres no vacíos, teléfono E.164 +51, email en minúsculas, unicidad de teléfono y correo por contacto), manager por defecto solo con activos, validadores en contacts/validators.py y 43 tests nuevos.
+- **Aceptado / Corregido / Descartado y por qué:**
+  - Corregido por el agente: el primer `makemigrations` falló con `NameError: name 'Tipo' is not defined` (Meta no ve una clase anidada); movió las opciones a `TipoContacto` a nivel de módulo y repitió todo.
+  - Aceptado: los validadores no se enganchan a los campos del modelo, porque un validador de campo de Django descarta el valor normalizado; los usarán los formularios de F2b.
+  - Aceptado con nota: el CHECK con REGEXP depende de la función que registra Django en SQLite; desde una herramienta externa la escritura falla cerrando. Se documentará en el README.
+  - Decidido para F2b: normalizar el apóstrofo tipográfico (’) a ' antes de validar nombres.
+  - Aprobé el cambio en config/settings.py tras comprobar en el diff que solo añadía "contacts" a INSTALLED_APPS.
+- **Evidencia:** `makemigrations` creó 0001 con los 8 constraints; `makemigrations --check` → No changes detected; `migrate` → OK; `sqlmigrate` muestra `CHECK ("dni" REGEXP '^[0-9]{8}$')`, `CREATE UNIQUE INDEX ... WHERE "deleted_at" IS NULL` y `CHECK ("numero" REGEXP '^\+51[0-9]{8,9}$')`; `pytest` → 57 passed; los tests insertan directo con el ORM y verifican IntegrityError.
+- **Commit:** 4 commits: spec, modelos y validadores, tests, ai-log.
