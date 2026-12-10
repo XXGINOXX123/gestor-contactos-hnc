@@ -1,0 +1,33 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #1f2933;
+  background: #f5f7fa;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background: #1f3a5f;
+  color: #fff;
+}
+
+.brand { font-weight: 600; }
+.session { display: flex; gap: 0.75rem; align-items: center; }
+.session form { margin: 0; }
+
+main { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+
+.card { background: #fff; padding: 1.5rem; border-radius: 0.5rem; }
+.card div { margin-bottom: 1rem; }
+label { display: block; margin-bottom: 0.25rem; }
+input[type="text"], input[type="password"] { width: 100%; padding: 0.5rem; }
+
+button { padding: 0.5rem 1rem; cursor: pointer; }
+
+.errors, .errorlist { color: #b42318; }
+.errorlist { list-style: none; padding: 0; margin: 0 0 0.5rem; }
