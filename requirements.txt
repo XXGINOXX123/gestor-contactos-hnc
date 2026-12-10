@@ -1,0 +1,7 @@
+Django==5.2.20
+django-environ==0.14.0
+argon2-cffi==25.1.0
+phonenumbers==9.0.45
+Pillow==13.0.0
+pytest==9.2.0
+pytest-django==4.14.0
