@@ -1,0 +1,40 @@
+# Entornos virtuales y bytecode de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Variables de entorno (solo se versiona la plantilla)
+.env
+.env.*
+!.env.example
+
+# Base de datos SQLite local
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
+
+# Archivos subidos y estáticos recolectados
+private_media/
+media/
+staticfiles/
+
+# Pruebas y cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Herramientas de IA y editores
+.qodo/
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# Logs, comprimidos y archivos del sistema operativo
+*.log
+*.zip
+Thumbs.db
+desktop.ini
+.DS_Store
