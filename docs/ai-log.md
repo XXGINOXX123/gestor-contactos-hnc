@@ -85,3 +85,18 @@ Copia este bloque al final del archivo por cada evento real, en orden cronológi
 - **Incidentes reales:** Claude Code alcanzó el límite de uso de 5 horas a las 18:09 y se reanudó en la misma sesión tras el reinicio; a las 19:10 hubo un corte de conexión de la API y el agente continuó solo.
 - **Evidencia:** check → sin problemas; makemigrations --check → No changes detected; pytest → 85 passed; git status solo con los archivos de la spec y home.html borrado; prueba manual en navegador: [6/6 ok (lista, crear con URL por id y no por DNI, error sin teléfono, DNI duplicado con mensaje, editar, eliminar con confirmación)].
 - **Commit:** 5 commits: spec, formularios y servicio, vistas y plantillas, tests, ai-log.
+
+### 2026-12-10 22:25 — F3
+
+- **Fecha/hora (Lima):** 2026-12-10, 20:25–23:10
+- **Fase:** F3 · Foto obligatoria, procesamiento seguro, almacenamiento privado y vista autenticada
+- **Herramienta:** Claude Project (Opus) · Claude Code (VS Code, PowerShell)
+- **Qué pedí:** a Claude Code, crear docs/specs/F3-foto.md e implementarla. Antes borré la BD local (los contactos de prueba no tenían foto) y después volví a ejecutar seed_demo. Último commit de F2b: add9287.
+- **Qué propuso la IA:** contacts/fotos.py valida por bytes con Pillow (solo JPEG/PNG/WebP), aplica el límite de 2 MB y la protección antibomba, re-codifica a JPEG ≤1024 px sin metadatos y usa nombre UUID; campo foto con CHECK contact_foto_obligatoria (migración 0002 escrita a mano); formulario sin opción de quitar la foto; borrado de la foto anterior en on_commit; vista con login, nosniff y no-store; 34 tests nuevos.
+- **Aceptado / Corregido / Descartado y por qué:**
+  - Corregido (hueco de mi spec): Claude Code preguntó antes de tocar test_models.py, que no estaba en la lista; con el nuevo CHECK de foto, los tests de IntegrityError de F2a habrían pasado por el motivo equivocado. Aprobé añadir foto="existente.jpg" al fixture sin cambiar ninguna aserción, y quedó anotado en la spec.
+  - `makemigrations` no podía añadir un campo no nulo sin default; la 0002 se escribió a mano y `makemigrations --check` confirmó que coincide con el modelo.
+  - Aceptado: storage propio (AlmacenFotosPrivado) para que la migración no guarde la ruta absoluta de mi PC y no exista URL pública; se acepta MPO (JPEG de móviles); se vacían todos los metadatos antes de re-codificar; la foto anterior se lee dentro de la transacción y se borra con on_commit(robust=True).
+  - Pendiente: el límite de 2 MB se comprueba tras recibir la subida completa → rechazo temprano por tamaño en F5. Al README: la 0002 exige una BD sin contactos sin foto; las fotos de eliminados se conservan para poder restaurar.
+- **Evidencia:** makemigrations --check → No changes detected; migrate → 0002 OK; sqlmigrate 0002 muestra `CHECK (NOT ("foto" = ''))`; pytest → 119 passed; los tests usan tmp_path y no escribieron en private_media; prueba manual 6/6 ok (sin foto rechazado, foto visible en detalle, URL de la foto en incógnito redirige al login, editar conserva y reemplaza, .txt renombrado a .jpg rechazado, private_media/ con nombre UUID e ignorado por git).
+- **Commit:** 5 commits: spec, procesamiento y almacenamiento, integración en el CRUD, tests, ai-log.
