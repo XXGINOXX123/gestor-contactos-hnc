@@ -69,3 +69,19 @@ Copia este bloque al final del archivo por cada evento real, en orden cronológi
   - Aprobé el cambio en config/settings.py tras comprobar en el diff que solo añadía "contacts" a INSTALLED_APPS.
 - **Evidencia:** `makemigrations` creó 0001 con los 8 constraints; `makemigrations --check` → No changes detected; `migrate` → OK; `sqlmigrate` muestra `CHECK ("dni" REGEXP '^[0-9]{8}$')`, `CREATE UNIQUE INDEX ... WHERE "deleted_at" IS NULL` y `CHECK ("numero" REGEXP '^\+51[0-9]{8,9}$')`; `pytest` → 57 passed; los tests insertan directo con el ORM y verifican IntegrityError.
 - **Commit:** 4 commits: spec, modelos y validadores, tests, ai-log.
+
+### 2026-12-10 19:20 — F2b
+
+- **Fecha/hora (Lima):** 2026-12-10, 17:30–19:20
+- **Fase:** F2b · Formularios, formsets, servicio atómico, vistas CRUD y plantillas
+- **Herramienta:** Claude Project (Opus) · Claude Code (VS Code, PowerShell)
+- **Qué pedí:** a Claude Code, crear docs/specs/F2b-crud.md e implementarla. Último commit de F2a: fcd87db.
+- **Qué propuso la IA:** ContactForm con normalización (incluido ’ → '), formsets de teléfonos y correos (1–5, sin repetidos tras normalizar), servicio guardar_contacto con transaction.atomic y captura de IntegrityError, soft-delete con confirmación POST+CSRF, vistas por función con get_object_or_404 (un eliminado da 404), "/" redirige a la lista, home.html eliminado, 28 tests nuevos (incluida una carrera de DNI).
+- **Aceptado / Corregido / Descartado y por qué:**
+  - Corregido por el agente (hueco de mi spec): Django omite al validar el ModelForm el constraint de DNI único, porque depende de deleted_at y ese campo no está en el formulario; añadió la comprobación en clean_dni reutilizando el mensaje del constraint. La BD sigue siendo la garantía final (test 13).
+  - Aceptado: campo de teléfono de 30 caracteres en el formulario para admitir formatos con espacios y paréntesis (se guarda en E.164, máx. 16).
+  - Aceptado: tras un fallo de guardado se limpia la pk del objeto en memoria; mensajes de éxito sin datos personales; require_safe en lista y detalle.
+  - Pendiente (MENOR, al README): intercambiar dos teléfonos en una misma edición muestra un mensaje genérico; la carrera en teléfonos/correos no tiene test propio. Sin estilos para lo nuevo hasta F4.
+- **Incidentes reales:** Claude Code alcanzó el límite de uso de 5 horas a las 18:09 y se reanudó en la misma sesión tras el reinicio; a las 19:10 hubo un corte de conexión de la API y el agente continuó solo.
+- **Evidencia:** check → sin problemas; makemigrations --check → No changes detected; pytest → 85 passed; git status solo con los archivos de la spec y home.html borrado; prueba manual en navegador: [6/6 ok (lista, crear con URL por id y no por DNI, error sin teléfono, DNI duplicado con mensaje, editar, eliminar con confirmación)].
+- **Commit:** 5 commits: spec, formularios y servicio, vistas y plantillas, tests, ai-log.
