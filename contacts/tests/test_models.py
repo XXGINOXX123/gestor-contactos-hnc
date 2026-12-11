@@ -22,6 +22,7 @@ def crear_contacto(user):
             "nombres": "José María",
             "apellidos": "Pérez-Núñez",
             "dni": dni,
+            "foto": "existente.jpg",  # contact_foto_obligatoria (F3); no se escribe archivo
             "created_by": user,
             "updated_by": user,
         }

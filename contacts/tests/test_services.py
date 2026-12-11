@@ -1,10 +1,27 @@
+from io import BytesIO
+
 import pytest
+from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image
 
 from contacts.forms import ContactForm, CorreoFormSet, TelefonoFormSet
 from contacts.models import Contact, ContactEmail, ContactPhone
 from contacts.services import MENSAJE_ERROR_INTEGRIDAD, eliminar_contacto, guardar_contacto
 
 DNI = "12345678"
+
+
+def bytes_jpeg():
+    buffer = BytesIO()
+    Image.new("RGB", (20, 20), (180, 40, 40)).save(buffer, format="JPEG")
+    return buffer.getvalue()
+
+
+@pytest.fixture(autouse=True)
+def fotos_en_tmp(settings, tmp_path):
+    """Las fotos de estos tests se escriben en tmp_path, nunca en private_media."""
+    settings.PRIVATE_MEDIA_ROOT = tmp_path
 
 
 def formularios(dni=DNI):
@@ -21,8 +38,9 @@ def formularios(dni=DNI):
         "correos-INITIAL_FORMS": "0",
         "correos-0-email": "ana@ejemplo.com",
     }
+    archivos = {"foto": SimpleUploadedFile("foto.jpg", bytes_jpeg(), content_type="image/jpeg")}
     contacto = Contact()
-    form = ContactForm(datos, instance=contacto)
+    form = ContactForm(datos, archivos, instance=contacto)
     telefonos = TelefonoFormSet(datos, instance=contacto, prefix="telefonos")
     correos = CorreoFormSet(datos, instance=contacto, prefix="correos")
     return form, telefonos, correos
@@ -57,7 +75,12 @@ def test_carrera_de_dni_no_deja_filas_a_medias(usuario):
 
     # Otro usuario guarda el mismo DNI entre la validación y el guardado.
     Contact.objects.create(
-        nombres="Luis", apellidos="Quispe", dni=DNI, created_by=usuario, updated_by=usuario
+        nombres="Luis",
+        apellidos="Quispe",
+        dni=DNI,
+        foto=ContentFile(bytes_jpeg(), name="otra.jpg"),
+        created_by=usuario,
+        updated_by=usuario,
     )
 
     resultado = guardar_contacto(form, telefonos, correos, usuario)
@@ -73,7 +96,12 @@ def test_carrera_de_dni_no_deja_filas_a_medias(usuario):
 @pytest.mark.django_db
 def test_eliminar_contacto_hace_soft_delete(usuario, django_user_model):
     contacto = Contact.objects.create(
-        nombres="Luis", apellidos="Quispe", dni=DNI, created_by=usuario, updated_by=usuario
+        nombres="Luis",
+        apellidos="Quispe",
+        dni=DNI,
+        foto=ContentFile(bytes_jpeg(), name="existente.jpg"),
+        created_by=usuario,
+        updated_by=usuario,
     )
     otro = django_user_model.objects.create_user(username="luis", password="Clave-De-Prueba-2026")
 

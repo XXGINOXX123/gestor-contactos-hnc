@@ -1,10 +1,31 @@
+from io import BytesIO
+
 import pytest
+from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
+from PIL import Image
 
 from contacts.models import Contact, ContactEmail, ContactPhone
 
 DNI = "12345678"
 FILAS_EN_PANTALLA = 3  # 1 mínima + 2 extra, como las pinta el navegador
+
+
+def bytes_jpeg():
+    buffer = BytesIO()
+    Image.new("RGB", (20, 20), (180, 40, 40)).save(buffer, format="JPEG")
+    return buffer.getvalue()
+
+
+def foto_valida():
+    return SimpleUploadedFile("foto.jpg", bytes_jpeg(), content_type="image/jpeg")
+
+
+@pytest.fixture(autouse=True)
+def fotos_en_tmp(settings, tmp_path):
+    """Las fotos de estos tests se escriben en tmp_path, nunca en private_media."""
+    settings.PRIVATE_MEDIA_ROOT = tmp_path
 
 
 def bloque(prefijo, campo, nuevos=(), existentes=(), borrar=()):
@@ -35,7 +56,13 @@ def datos_nuevo(
     telefonos=("987654321",),
     correos=("Ana@Ejemplo.com",),
 ):
-    datos = {"nombres": nombres, "apellidos": apellidos, "dni": dni, "tipo": tipo}
+    datos = {
+        "nombres": nombres,
+        "apellidos": apellidos,
+        "dni": dni,
+        "tipo": tipo,
+        "foto": foto_valida(),
+    }
     datos |= bloque("telefonos", "numero", nuevos=telefonos)
     datos |= bloque("correos", "email", nuevos=correos)
     return datos
@@ -79,6 +106,7 @@ def crear_contacto(usuario):
             nombres="Luis",
             apellidos="Quispe",
             dni=dni,
+            foto=ContentFile(bytes_jpeg(), name="existente.jpg"),
             created_by=usuario,
             updated_by=usuario,
             **extra,
