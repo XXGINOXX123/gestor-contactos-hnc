@@ -7,7 +7,9 @@
   <form method="post" class="card">
     {% csrf_token %}
     <p>¿Seguro que quieres eliminar a <strong>{{ contacto }}</strong>?</p>
-    <button type="submit">Sí, eliminar</button>
-    <a href="{% url 'contacts:detalle' contacto.pk %}">Cancelar</a>
+    <div class="acciones">
+      <button type="submit" class="btn btn-peligro">Sí, eliminar</button>
+      <a class="btn btn-secundario" href="{% url 'contacts:detalle' contacto.pk %}">Cancelar</a>
+    </div>
   </form>
 {% endblock %}

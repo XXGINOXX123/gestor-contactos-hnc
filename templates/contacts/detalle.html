@@ -4,40 +4,42 @@
 
 {% block content %}
   <h1>{{ contacto }}</h1>
-  <img src="{% url 'contacts:foto' contacto.pk %}" alt="Foto del contacto" width="240">
-  <dl class="card">
-    <dt>Nombres</dt>
-    <dd>{{ contacto.nombres }}</dd>
-    <dt>Apellidos</dt>
-    <dd>{{ contacto.apellidos }}</dd>
-    <dt>DNI</dt>
-    <dd>{{ contacto.dni }}</dd>
-    <dt>Tipo</dt>
-    <dd>{{ contacto.get_tipo_display }}</dd>
-    <dt>Teléfonos</dt>
-    <dd>
-      <ul>
-        {% for telefono in contacto.telefonos.all %}
-          <li>{{ telefono.numero }}</li>
-        {% endfor %}
-      </ul>
-    </dd>
-    <dt>Correos</dt>
-    <dd>
-      <ul>
-        {% for correo in contacto.correos.all %}
-          <li>{{ correo.email }}</li>
-        {% endfor %}
-      </ul>
-    </dd>
-    <dt>Creado</dt>
-    <dd>{{ contacto.created_at|date:"d/m/Y H:i" }} por {{ contacto.created_by.get_username }}</dd>
-    <dt>Última modificación</dt>
-    <dd>{{ contacto.updated_at|date:"d/m/Y H:i" }} por {{ contacto.updated_by.get_username }}</dd>
-  </dl>
-  <p>
-    <a href="{% url 'contacts:editar' contacto.pk %}">Editar</a>
-    · <a href="{% url 'contacts:eliminar' contacto.pk %}">Eliminar</a>
-    · <a href="{% url 'contacts:lista' %}">Volver a la lista</a>
-  </p>
+  <div class="card detalle">
+    <img class="foto-detalle" src="{% url 'contacts:foto' contacto.pk %}" alt="Foto del contacto">
+    <dl class="datos">
+      <dt>Nombres</dt>
+      <dd>{{ contacto.nombres }}</dd>
+      <dt>Apellidos</dt>
+      <dd>{{ contacto.apellidos }}</dd>
+      <dt>DNI</dt>
+      <dd>{{ contacto.dni }}</dd>
+      <dt>Tipo</dt>
+      <dd><span class="etiqueta etiqueta-{{ contacto.tipo|lower }}">{{ contacto.get_tipo_display }}</span></dd>
+      <dt>Teléfonos</dt>
+      <dd>
+        <ul class="lista-simple">
+          {% for telefono in contacto.telefonos.all %}
+            <li>{{ telefono.numero }}</li>
+          {% endfor %}
+        </ul>
+      </dd>
+      <dt>Correos</dt>
+      <dd>
+        <ul class="lista-simple">
+          {% for correo in contacto.correos.all %}
+            <li>{{ correo.email }}</li>
+          {% endfor %}
+        </ul>
+      </dd>
+      <dt>Creado</dt>
+      <dd>{{ contacto.created_at|date:"d/m/Y H:i" }} por {{ contacto.created_by.get_username }}</dd>
+      <dt>Última modificación</dt>
+      <dd>{{ contacto.updated_at|date:"d/m/Y H:i" }} por {{ contacto.updated_by.get_username }}</dd>
+    </dl>
+  </div>
+  <div class="acciones">
+    <a class="btn btn-primario" href="{% url 'contacts:editar' contacto.pk %}">Editar</a>
+    <a class="btn btn-peligro" href="{% url 'contacts:eliminar' contacto.pk %}">Eliminar</a>
+    <a class="btn btn-secundario" href="{% url 'contacts:lista' %}">Volver a la lista</a>
+  </div>
 {% endblock %}

@@ -4,7 +4,7 @@
 
 {% block content %}
   <h1>{{ titulo }}</h1>
-  <form method="post" enctype="multipart/form-data" class="card">
+  <form method="post" enctype="multipart/form-data" class="card formulario">
     {% csrf_token %}
     {% if form.non_field_errors %}
       <div class="errors" role="alert">{{ form.non_field_errors }}</div>
@@ -14,12 +14,12 @@
       <legend>Datos del contacto</legend>
       {% if contacto %}
         <figure class="foto">
-          <img src="{% url 'contacts:foto' contacto.pk %}" alt="Foto actual del contacto" width="160">
+          <img class="foto-actual" src="{% url 'contacts:foto' contacto.pk %}" alt="Foto actual del contacto">
           <figcaption>Foto actual. Sube otra solo si quieres reemplazarla.</figcaption>
         </figure>
       {% endif %}
       {% for field in form %}
-        {{ field.as_field_group }}
+        <div class="campo">{{ field.as_field_group }}</div>
       {% endfor %}
     </fieldset>
 
@@ -37,18 +37,20 @@
             {% endif %}
             {% for hidden in fila.hidden_fields %}{{ hidden }}{% endfor %}
             {% for field in fila.visible_fields %}
-              {{ field.as_field_group }}
+              <div class="campo">{{ field.as_field_group }}</div>
             {% endfor %}
           </div>
         {% endfor %}
       </fieldset>
     {% endfor %}
 
-    <button type="submit">Guardar</button>
-    {% if contacto %}
-      <a href="{% url 'contacts:detalle' contacto.pk %}">Cancelar</a>
-    {% else %}
-      <a href="{% url 'contacts:lista' %}">Cancelar</a>
-    {% endif %}
+    <div class="acciones">
+      <button type="submit" class="btn btn-primario">Guardar</button>
+      {% if contacto %}
+        <a class="btn btn-secundario" href="{% url 'contacts:detalle' contacto.pk %}">Cancelar</a>
+      {% else %}
+        <a class="btn btn-secundario" href="{% url 'contacts:lista' %}">Cancelar</a>
+      {% endif %}
+    </div>
   </form>
 {% endblock %}

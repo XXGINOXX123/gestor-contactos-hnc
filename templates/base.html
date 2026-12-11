@@ -10,24 +10,24 @@
   <header class="topbar">
     <span class="brand">Gestor de contactos</span>
     {% if user.is_authenticated %}
-      <nav>
+      <nav class="nav" aria-label="Principal">
         <a href="{% url 'contacts:lista' %}">Contactos</a>
         <a href="{% url 'contacts:crear' %}">Nuevo contacto</a>
       </nav>
       <div class="session">
-        <span>{{ user.get_username }}</span>
+        <span class="usuario">{{ user.get_username }}</span>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}
-          <button type="submit">Cerrar sesión</button>
+          <button type="submit" class="btn btn-claro">Cerrar sesión</button>
         </form>
       </div>
     {% endif %}
   </header>
-  <main>
+  <main class="contenido">
     {% if messages %}
       <ul class="messages">
         {% for message in messages %}
-          <li class="{{ message.tags }}" role="status">{{ message }}</li>
+          <li class="mensaje {{ message.tags }}" role="status">{{ message }}</li>
         {% endfor %}
       </ul>
     {% endif %}
