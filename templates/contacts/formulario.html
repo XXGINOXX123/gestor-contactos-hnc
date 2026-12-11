@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo }} · Gestor de contactos{% endblock %}
+
+{% block content %}
+  <h1>{{ titulo }}</h1>
+  <form method="post" class="card">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="errors" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <fieldset>
+      <legend>Datos del contacto</legend>
+      {% for field in form %}
+        {{ field.as_field_group }}
+      {% endfor %}
+    </fieldset>
+
+    {% for leyenda, formset in formsets %}
+      <fieldset>
+        <legend>{{ leyenda }}</legend>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}
+          <div class="errors" role="alert">{{ formset.non_form_errors }}</div>
+        {% endif %}
+        {% for fila in formset %}
+          <div class="fila">
+            {% if fila.non_field_errors %}
+              <div class="errors">{{ fila.non_field_errors }}</div>
+            {% endif %}
+            {% for hidden in fila.hidden_fields %}{{ hidden }}{% endfor %}
+            {% for field in fila.visible_fields %}
+              {{ field.as_field_group }}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+
+    <button type="submit">Guardar</button>
+    {% if contacto %}
+      <a href="{% url 'contacts:detalle' contacto.pk %}">Cancelar</a>
+    {% else %}
+      <a href="{% url 'contacts:lista' %}">Cancelar</a>
+    {% endif %}
+  </form>
+{% endblock %}

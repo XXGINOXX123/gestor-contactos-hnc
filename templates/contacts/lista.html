@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Contactos · Gestor de contactos{% endblock %}
+
+{% block content %}
+  <h1>Contactos</h1>
+  <p><a href="{% url 'contacts:crear' %}">Nuevo contacto</a></p>
+  {% if contactos %}
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Apellidos</th>
+          <th scope="col">Nombres</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Teléfono</th>
+          <th scope="col">Correo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for contacto in contactos %}
+          <tr>
+            <td><a href="{% url 'contacts:detalle' contacto.pk %}">{{ contacto.apellidos }}</a></td>
+            <td>{{ contacto.nombres }}</td>
+            <td>{{ contacto.get_tipo_display }}</td>
+            <td>{{ contacto.telefonos.all|first|default:"—" }}</td>
+            <td>{{ contacto.correos.all|first|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No hay contactos registrados.</p>
+  {% endif %}
+{% endblock %}

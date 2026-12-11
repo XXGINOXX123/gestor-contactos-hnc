@@ -10,6 +10,10 @@
   <header class="topbar">
     <span class="brand">Gestor de contactos</span>
     {% if user.is_authenticated %}
+      <nav>
+        <a href="{% url 'contacts:lista' %}">Contactos</a>
+        <a href="{% url 'contacts:crear' %}">Nuevo contacto</a>
+      </nav>
       <div class="session">
         <span>{{ user.get_username }}</span>
         <form method="post" action="{% url 'logout' %}">
@@ -20,6 +24,13 @@
     {% endif %}
   </header>
   <main>
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}" role="status">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </body>

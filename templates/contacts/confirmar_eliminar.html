@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Eliminar contacto · Gestor de contactos{% endblock %}
+
+{% block content %}
+  <h1>Eliminar contacto</h1>
+  <form method="post" class="card">
+    {% csrf_token %}
+    <p>¿Seguro que quieres eliminar a <strong>{{ contacto }}</strong>?</p>
+    <button type="submit">Sí, eliminar</button>
+    <a href="{% url 'contacts:detalle' contacto.pk %}">Cancelar</a>
+  </form>
+{% endblock %}
