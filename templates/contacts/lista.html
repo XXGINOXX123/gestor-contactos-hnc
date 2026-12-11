@@ -3,32 +3,75 @@
 {% block title %}Contactos · Gestor de contactos{% endblock %}
 
 {% block content %}
-  <h1>Contactos</h1>
-  <p><a href="{% url 'contacts:crear' %}">Nuevo contacto</a></p>
+  <div class="encabezado">
+    <h1>Contactos</h1>
+    <a class="btn btn-primario" href="{% url 'contacts:crear' %}">Nuevo contacto</a>
+  </div>
+
+  {# POST + sesión: el texto buscado (p. ej. un DNI) nunca viaja en la URL. #}
+  <form method="post" action="{% url 'contacts:lista' %}" class="card busqueda" role="search">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="errors" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="busqueda-campos">
+      <div class="campo campo-q">{{ form.q.as_field_group }}</div>
+      <div class="campo campo-tipo">{{ form.tipo.as_field_group }}</div>
+      <div class="acciones">
+        <button type="submit" class="btn btn-primario">Buscar</button>
+        <button type="submit" name="limpiar" value="1" class="btn btn-secundario">Limpiar</button>
+      </div>
+    </div>
+  </form>
+
+  <p class="resultados" role="status">
+    {{ page_obj.paginator.count }} resultado{{ page_obj.paginator.count|pluralize }}
+  </p>
+
   {% if contactos %}
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Apellidos</th>
-          <th scope="col">Nombres</th>
-          <th scope="col">Tipo</th>
-          <th scope="col">Teléfono</th>
-          <th scope="col">Correo</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for contacto in contactos %}
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
           <tr>
-            <td><a href="{% url 'contacts:detalle' contacto.pk %}">{{ contacto.apellidos }}</a></td>
-            <td>{{ contacto.nombres }}</td>
-            <td>{{ contacto.get_tipo_display }}</td>
-            <td>{{ contacto.telefonos.all|first|default:"—" }}</td>
-            <td>{{ contacto.correos.all|first|default:"—" }}</td>
+            <th scope="col">Apellidos</th>
+            <th scope="col">Nombres</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Teléfono</th>
+            <th scope="col">Correo</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for contacto in contactos %}
+            <tr>
+              <td><a href="{% url 'contacts:detalle' contacto.pk %}">{{ contacto.apellidos }}</a></td>
+              <td>{{ contacto.nombres }}</td>
+              <td><span class="etiqueta etiqueta-{{ contacto.tipo|lower }}">{{ contacto.get_tipo_display }}</span></td>
+              <td>{{ contacto.telefonos.all|first|default:"—" }}</td>
+              <td>{{ contacto.correos.all|first|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+      <nav class="paginacion" aria-label="Paginación">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-secundario" href="?page={{ page_obj.previous_page_number }}">&laquo; Anterior</a>
+        {% else %}
+          <span class="btn btn-secundario deshabilitado" aria-disabled="true">&laquo; Anterior</span>
+        {% endif %}
+        <span class="pagina-actual">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="btn btn-secundario" href="?page={{ page_obj.next_page_number }}">Siguiente &raquo;</a>
+        {% else %}
+          <span class="btn btn-secundario deshabilitado" aria-disabled="true">Siguiente &raquo;</span>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% elif hay_busqueda %}
+    <p class="vacio">No se encontraron contactos que coincidan con la búsqueda. Prueba con otro texto o pulsa «Limpiar».</p>
   {% else %}
-    <p>No hay contactos registrados.</p>
+    <p class="vacio">No hay contactos registrados.</p>
   {% endif %}
 {% endblock %}

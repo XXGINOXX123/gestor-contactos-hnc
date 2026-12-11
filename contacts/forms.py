@@ -167,3 +167,27 @@ CorreoFormSet = inlineformset_factory(
 
 PREFIJO_TELEFONOS = "telefonos"
 PREFIJO_CORREOS = "correos"
+
+
+class BusquedaForm(forms.Form):
+    """Búsqueda del listado. Se envía por POST y se guarda en la sesión, de modo
+    que ni el texto buscado (que puede ser un DNI) ni el tipo aparecen en la URL."""
+
+    q = forms.CharField(
+        label="Buscar",
+        max_length=100,
+        required=False,
+        strip=True,
+        widget=forms.TextInput(
+            attrs={
+                "type": "search",
+                "placeholder": "Nombre, DNI, teléfono o correo",
+                "autocomplete": "off",
+            }
+        ),
+    )
+    tipo = forms.ChoiceField(
+        label="Tipo",
+        required=False,
+        choices=[("", "Todos"), ("CLIENTE", "Clientes"), ("PROVEEDOR", "Proveedores")],
+    )

@@ -6,20 +6,26 @@ un contacto eliminado responde 404.
 """
 
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.db.models import Prefetch
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_safe
 
+from .busqueda import buscar_contactos
 from .forms import (
     PREFIJO_CORREOS,
     PREFIJO_TELEFONOS,
+    BusquedaForm,
     ContactForm,
     CorreoFormSet,
     TelefonoFormSet,
 )
 from .models import Contact, ContactEmail, ContactPhone
 from .services import eliminar_contacto, guardar_contacto
+
+CLAVE_BUSQUEDA = "busqueda_contactos"
+CONTACTOS_POR_PAGINA = 10
 
 
 def _contactos_con_medios():
@@ -29,10 +35,53 @@ def _contactos_con_medios():
     )
 
 
-@require_safe
+def _busqueda_guardada(request):
+    """q y tipo guardados en la sesión, revalidados con BusquedaForm.
+
+    Un valor ausente o que ya no sea válido equivale a "sin búsqueda".
+    """
+    datos = request.session.get(CLAVE_BUSQUEDA)
+    if isinstance(datos, dict):
+        form = BusquedaForm(datos)
+        if form.is_valid():
+            return form.cleaned_data
+    return {"q": "", "tipo": ""}
+
+
+@require_http_methods(["GET", "HEAD", "POST"])
 def lista(request):
-    contactos = _contactos_con_medios()
-    return render(request, "contacts/lista.html", {"contactos": contactos})
+    """Listado con búsqueda, filtro por tipo y paginación.
+
+    La búsqueda llega por POST y se guarda en la sesión (PRG): la URL solo lleva
+    ?page=N, nunca el texto buscado (que puede ser un DNI) ni el tipo.
+    """
+    if request.method == "POST":
+        if "limpiar" in request.POST:
+            request.session.pop(CLAVE_BUSQUEDA, None)
+            return redirect("contacts:lista")
+        form = BusquedaForm(request.POST)
+        if form.is_valid():
+            request.session[CLAVE_BUSQUEDA] = {
+                "q": form.cleaned_data["q"],
+                "tipo": form.cleaned_data["tipo"],
+            }
+            return redirect("contacts:lista")
+        # Inválido: se vuelve a pintar con los errores y la búsqueda vigente.
+        busqueda = _busqueda_guardada(request)
+    else:
+        busqueda = _busqueda_guardada(request)
+        form = BusquedaForm(initial=busqueda)
+
+    contactos = buscar_contactos(_contactos_con_medios(), busqueda["q"], busqueda["tipo"])
+    paginator = Paginator(contactos, CONTACTOS_POR_PAGINA)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    contexto = {
+        "form": form,
+        "page_obj": page_obj,
+        "contactos": page_obj.object_list,
+        "hay_busqueda": bool(busqueda["q"] or busqueda["tipo"]),
+    }
+    return render(request, "contacts/lista.html", contexto)
 
 
 @require_safe
