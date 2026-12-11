@@ -1,7 +1,9 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import UploadedFile
 from django.forms import BaseInlineFormSet, inlineformset_factory
 
+from .fotos import procesar_foto
 from .models import Contact, ContactEmail, ContactPhone
 from .validators import (
     normalizar_email,
@@ -23,9 +25,17 @@ def _mensaje_constraint(model, nombre):
 
 
 class ContactForm(forms.ModelForm):
+    # FileInput (no ClearableFileInput): la foto se puede reemplazar, nunca quitar.
+    # required=False para dar el mensaje propio en clean_foto.
+    foto = forms.FileField(
+        label="Foto",
+        required=False,
+        widget=forms.FileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+    )
+
     class Meta:
         model = Contact
-        fields = ["nombres", "apellidos", "dni", "tipo"]
+        fields = ["nombres", "apellidos", "dni", "tipo", "foto"]
         widgets = {
             "dni": forms.TextInput(attrs={"inputmode": "numeric", "autocomplete": "off"}),
         }
@@ -53,6 +63,15 @@ class ContactForm(forms.ModelForm):
                 code="dni_duplicado",
             )
         return dni
+
+    def clean_foto(self):
+        foto = self.cleaned_data.get("foto")
+        if isinstance(foto, UploadedFile):
+            return procesar_foto(foto)
+        if self.instance._state.adding or not self.instance.foto:
+            raise ValidationError("La foto es obligatoria.", code="foto_obligatoria")
+        # Edición sin archivo nuevo: se conserva la foto actual.
+        return self.instance.foto
 
 
 class TelefonoForm(forms.ModelForm):

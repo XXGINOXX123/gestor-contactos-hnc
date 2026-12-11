@@ -4,6 +4,7 @@
 
 {% block content %}
   <h1>{{ contacto }}</h1>
+  <img src="{% url 'contacts:foto' contacto.pk %}" alt="Foto del contacto" width="240">
   <dl class="card">
     <dt>Nombres</dt>
     <dd>{{ contacto.nombres }}</dd>

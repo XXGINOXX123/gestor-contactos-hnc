@@ -7,8 +7,9 @@ un contacto eliminado responde 404.
 
 from django.contrib import messages
 from django.db.models import Prefetch
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods, require_safe
+from django.views.decorators.http import require_GET, require_http_methods, require_safe
 
 from .forms import (
     PREFIJO_CORREOS,
@@ -43,8 +44,10 @@ def detalle(request, pk):
 
 
 def _formulario(request, contacto, titulo, mensaje_exito):
-    datos = request.POST if request.method == "POST" else None
-    form = ContactForm(datos, instance=contacto)
+    es_post = request.method == "POST"
+    datos = request.POST if es_post else None
+    archivos = request.FILES if es_post else None
+    form = ContactForm(datos, archivos, instance=contacto)
     telefonos = TelefonoFormSet(datos, instance=contacto, prefix=PREFIJO_TELEFONOS)
     correos = CorreoFormSet(datos, instance=contacto, prefix=PREFIJO_CORREOS)
 
@@ -87,3 +90,24 @@ def eliminar(request, pk):
         messages.success(request, "Contacto eliminado.")
         return redirect("contacts:lista")
     return render(request, "contacts/confirmar_eliminar.html", {"contacto": contacto})
+
+
+@require_GET
+def foto(request, pk):
+    """Sirve la foto de un contacto activo solo a usuarios autenticados.
+
+    La ruta del archivo sale del valor guardado en la BD (nombre UUID generado
+    por el servidor), nunca de datos de la petición.
+    """
+    contacto = get_object_or_404(Contact, pk=pk)  # gestor por defecto: solo activos
+    if not contacto.foto:
+        raise Http404
+    try:
+        archivo = contacto.foto.open("rb")
+    except FileNotFoundError:
+        raise Http404 from None
+    response = FileResponse(archivo, content_type="image/jpeg")
+    response["Content-Disposition"] = "inline"
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store"
+    return response
