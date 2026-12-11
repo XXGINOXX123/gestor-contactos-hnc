@@ -132,3 +132,19 @@ Copia este bloque al final del archivo por cada evento real, en orden cronológi
   - Al README: contador en LocMemCache (por proceso; en producción, cache compartida); REMOTE_ADDR detrás de un proxy; peticiones chunked sin Content-Length; página de error de DEBUG sin estilos por la CSP; restaurar no actualiza updated_by.
 - **Evidencia:** check → sin problemas; makemigrations --check → No changes detected; pytest → 217 passed; prueba manual 4/4 ok (6.º intento bloqueado aun con contraseña correcta y desbloqueo al reiniciar; restaurar_contacto --listar sin DNI y restauración visible en la lista; curl -sI /login/ muestra CSP, X-Frame-Options DENY, nosniff, Referrer-Policy y COOP).
 - **Commit:** 6 commits: spec, cabeceras y límite, bloqueo de login, comando de restaurar, tests, ai-log.
+
+### 2026-12-11 12:10 — F7
+
+- **Fecha/hora (Lima):** 2026-12-11, 11:45–12:10
+- **Fase:** F7 · README
+- **Herramienta:** Claude Project (Opus) · Claude Code (VS Code, PowerShell)
+- **Qué pedí:** a Claude Code, redactar README.md solo con hechos del código, las specs y el ai-log, con "TODO" donde faltara un dato. Último commit de F5: a2fa0a6. F6 no se ejecutó como fase aparte: los 217 tests se escribieron fase a fase.
+- **Qué propuso la IA:** README de 9 secciones (puesta en marcha, funcionalidades, reglas R1–R8 con su constraint de BD, decisiones de stack/modelo/sesión/seguridad, propuesta y descartes, trabajo con IA, pruebas por archivo, límites y mejoras, estructura). Antes de escribir verificó datos con git show, git log y pytest --collect-only.
+- **Aceptado / Corregido / Descartado y por qué:**
+  - Corregido por Claude Code a petición mía: el TODO del descarte de Django admin; el motivo existía (decisión de Claude Project en F1: menos superficie de ataque, porque expondría los datos personales en un segundo panel) pero no estaba en specs ni ai-log. Le di el texto exacto.
+  - Corregido por Claude Code a petición mía: el comentario de .env.example usaba get_random_secret_key(); lo unifiqué a secrets.token_urlsafe(50), que no genera "$".
+  - Añadido (texto mío, aplicado por Claude Code): que leí y aprobé el README antes del commit.
+  - Nota de corrección (detectada por Claude Code): la entrada F1 cita un solo commit, pero después dividí F1 en 6 commits (d5c4c1e…ba8fd67; el feat principal es "feat: crea proyecto Django con login, logout y sesión persistente en BD"). La fila "Sesión" de F0-decisiones y la mención a require_safe en F2b describen el estado de su momento; el README describe el código actual.
+  - Aceptado: los datos que el agente no pudo confirmar en archivos (recorte de la UI de la papelera, Ley N.º 29733, preguntas de comprensión) son reales y vienen de decisiones del chat o del contexto del proyecto.
+- **Evidencia:** pytest → 217 tests (pytest --collect-only cuenta 217; con -q doble no se ve el resumen); Select-String -CaseSensitive "TODO" → 0 coincidencias; .env.example con secrets.token_urlsafe en la línea 3; git status solo con README.md y .env.example; revisé que el README no contiene secretos.
+- **Commit:** 3 commits: README, .env.example, ai-log.
