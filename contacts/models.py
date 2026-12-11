@@ -3,6 +3,8 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 
+from .fotos import almacen_fotos
+
 
 class ContactosActivosManager(models.Manager):
     """Devuelve solo contactos no eliminados (soft-delete)."""
@@ -37,6 +39,7 @@ class Contact(models.Model):
     created_at = models.DateTimeField("creado el", auto_now_add=True)
     updated_at = models.DateTimeField("actualizado el", auto_now=True)
     deleted_at = models.DateTimeField("eliminado el", null=True, blank=True)
+    foto = models.FileField("foto", max_length=100, storage=almacen_fotos)
 
     objects = ContactosActivosManager()
     todos = models.Manager()
@@ -66,6 +69,11 @@ class Contact(models.Model):
                 condition=~Q(nombres="") & ~Q(apellidos=""),
                 name="contact_nombres_no_vacios",
                 violation_error_message="Los nombres y los apellidos son obligatorios.",
+            ),
+            models.CheckConstraint(
+                condition=~Q(foto=""),
+                name="contact_foto_obligatoria",
+                violation_error_message="La foto es obligatoria.",
             ),
         ]
 

@@ -132,6 +132,15 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
+# --- Fotos de contactos (privadas) ------------------------------------------
+# Fuera de static/ y sin MEDIA_URL: solo se sirven por la vista autenticada
+# contacts:foto. Una ruta absoluta en .env sustituye a BASE_DIR (pathlib).
+
+PRIVATE_MEDIA_ROOT = BASE_DIR / env("PRIVATE_MEDIA_ROOT", default="private_media")
+FOTO_MAX_BYTES = 2 * 1024 * 1024
+FOTO_MAX_LADO = 1024
+FOTO_MAX_PIXELES = 20_000_000
+
 # --- Usuario demo (comando seed_demo) ---------------------------------------
 
 DEMO_USERNAME = env("DEMO_USERNAME", default="demo")
