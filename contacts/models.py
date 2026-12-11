@@ -3,6 +3,7 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 
+from .busqueda import normalizar_busqueda
 from .fotos import almacen_fotos
 
 
@@ -40,6 +41,9 @@ class Contact(models.Model):
     updated_at = models.DateTimeField("actualizado el", auto_now=True)
     deleted_at = models.DateTimeField("eliminado el", null=True, blank=True)
     foto = models.FileField("foto", max_length=100, storage=almacen_fotos)
+    # "nombres apellidos" sin tildes y en minúsculas (F4). Lo calcula save():
+    # no se edita a mano ni aparece en formularios.
+    busqueda = models.CharField(max_length=210, blank=True, editable=False)
 
     objects = ContactosActivosManager()
     todos = models.Manager()
@@ -79,6 +83,13 @@ class Contact(models.Model):
 
     def __str__(self):
         return f"{self.apellidos}, {self.nombres}"
+
+    def save(self, *args, **kwargs):
+        self.busqueda = normalizar_busqueda(f"{self.nombres} {self.apellidos}")
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and {"nombres", "apellidos"} & set(update_fields):
+            kwargs["update_fields"] = {*update_fields, "busqueda"}
+        super().save(*args, **kwargs)
 
 
 class ContactPhone(models.Model):
