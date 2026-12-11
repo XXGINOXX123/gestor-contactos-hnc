@@ -33,7 +33,11 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Primero, para que la CSP llegue a TODAS las respuestas (también 413/400).
+    "config.middleware.CabecerasSeguridadMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    # Antes de Session y CSRF, que podrían leer el cuerpo de la petición.
+    "config.middleware.LimiteTamanoPeticionMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -120,6 +124,29 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
 
+# Bloqueo por fuerza bruta (accounts.forms.LoginForm): por usuario + IP, en la
+# cache por defecto (LocMemCache: memoria de cada proceso, se pierde al reiniciar).
+LOGIN_MAX_ATTEMPTS = env.int("LOGIN_MAX_ATTEMPTS", default=5)
+LOGIN_LOCKOUT_MINUTES = env.int("LOGIN_LOCKOUT_MINUTES", default=15)
+
+# --- Cabeceras y transporte -------------------------------------------------
+# Explícitos aunque coincidan con los valores por defecto de Django 5.2.
+
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+
+# Desactivados en local (sin HTTPS). En producción con HTTPS se activan desde
+# .env: SECURE_HSTS_SECONDS (p. ej. 31536000), SECURE_SSL_REDIRECT=True y las
+# cookies SESSION_COOKIE_SECURE / CSRF_COOKIE_SECURE de arriba.
+SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0)
+SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
+
+# Tamaño máximo de una petición (LimiteTamanoPeticionMiddleware): la foto
+# admite 2 MB; el resto es margen para los campos del formulario.
+MAX_REQUEST_BYTES = 3 * 1024 * 1024
+
 # --- Internacionalización ---------------------------------------------------
 
 LANGUAGE_CODE = "es"
@@ -140,6 +167,34 @@ PRIVATE_MEDIA_ROOT = BASE_DIR / env("PRIVATE_MEDIA_ROOT", default="private_media
 FOTO_MAX_BYTES = 2 * 1024 * 1024
 FOTO_MAX_LADO = 1024
 FOTO_MAX_PIXELES = 20_000_000
+
+# --- Logging ----------------------------------------------------------------
+# El formato solo lleva fecha, nivel y mensaje. Los mensajes del logger
+# "seguridad" nunca incluyen usuario, DNI, IP ni nombres.
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "simple": {
+            "format": "{asctime} {levelname} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "consola": {
+            "class": "logging.StreamHandler",
+            "formatter": "simple",
+        },
+    },
+    "loggers": {
+        "seguridad": {
+            "handlers": ["consola"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
 
 # --- Usuario demo (comando seed_demo) ---------------------------------------
 
