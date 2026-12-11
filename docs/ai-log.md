@@ -116,3 +116,19 @@ Copia este bloque al final del archivo por cada evento real, en orden cronológi
   - Al README (MENOR): busqueda no se recorta a 210 caracteres (riesgo con PostgreSQL); queryset.update() no recalcula busqueda; :has() en CSS no funciona en navegadores antiguos.
 - **Evidencia:** makemigrations --check → No changes detected; migrate → 0003 OK; check → sin problemas; pytest → 182 passed; prueba manual: [5/5 ok (interfaz con estilos, "jose nunez" y "NÚÑEZ" encuentran a José Núñez, búsqueda por DNI sin DNI en la URL, filtro Proveedores, Limpiar)].
 - **Commit:** 6 commits: spec, búsqueda y migración, filtro y paginación, estilos, tests, ai-log.
+
+### 2026-12-11 11:40 — F5
+
+- **Fecha/hora (Lima):** 2026-12-11, 10:48–11:40
+- **Fase:** F5 · Endurecimiento de seguridad y restauración de contactos
+- **Herramienta:** Claude Project (Opus) · Claude Code (VS Code, PowerShell)
+- **Qué pedí:** a Claude Code, crear docs/specs/F5-seguridad.md e implementarla. Último commit de F4: d30ff92.
+- **Qué propuso la IA:** middleware con CSP estricta (Django 5.2 no trae CSP nativa); límite de 3 MB por Content-Length antes de leer el cuerpo (413/400); cabeceras explícitas (X-Frame-Options DENY, nosniff, Referrer-Policy, COOP); bloqueo de login tras 5 fallos por usuario + REMOTE_ADDR durante 15 min con mensaje genérico; LOGGING con eventos de seguridad sin usuario, IP ni DNI; comando restaurar_contacto (--listar sin DNI; revalida el DNI activo y captura IntegrityError); 35 tests nuevos.
+- **Aceptado / Corregido / Descartado y por qué:**
+  - Corregido (error de Claude Project): el pendiente "corregir Git Bash → PowerShell en CLAUDE.md" era falso; CLAUDE.md ya decía Windows PowerShell. Claude Code lo comprobó y no hizo cambios.
+  - Aceptado: la CSP es el primer middleware para cubrir también las respuestas 413/400; una contraseña vacía no suma ni reinicia el contador (evita desbloquear enviándola vacía); X-Forwarded-For no salta el bloqueo (test); Content-Length negativo → 400.
+  - Corregido a mano: añadí a .env.example SECURE_HSTS_SECONDS y SECURE_SSL_REDIRECT (el agente no tenía permiso para tocarlo). El agente dijo que también faltaban LOGIN_MAX_ATTEMPTS y LOGIN_LOCKOUT_MINUTES, pero lo comprobé con findstr y ya estaban desde F0.
+  - check --deploy: 5 avisos esperados en local (W004 HSTS, W008 SSL, W012/W016 cookies Secure, W018 DEBUG); no se forzaron valores de producción.
+  - Al README: contador en LocMemCache (por proceso; en producción, cache compartida); REMOTE_ADDR detrás de un proxy; peticiones chunked sin Content-Length; página de error de DEBUG sin estilos por la CSP; restaurar no actualiza updated_by.
+- **Evidencia:** check → sin problemas; makemigrations --check → No changes detected; pytest → 217 passed; prueba manual 4/4 ok (6.º intento bloqueado aun con contraseña correcta y desbloqueo al reiniciar; restaurar_contacto --listar sin DNI y restauración visible en la lista; curl -sI /login/ muestra CSP, X-Frame-Options DENY, nosniff, Referrer-Policy y COOP).
+- **Commit:** 6 commits: spec, cabeceras y límite, bloqueo de login, comando de restaurar, tests, ai-log.
