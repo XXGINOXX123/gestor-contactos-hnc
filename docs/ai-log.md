@@ -100,3 +100,19 @@ Copia este bloque al final del archivo por cada evento real, en orden cronológi
   - Pendiente: el límite de 2 MB se comprueba tras recibir la subida completa → rechazo temprano por tamaño en F5. Al README: la 0002 exige una BD sin contactos sin foto; las fotos de eliminados se conservan para poder restaurar.
 - **Evidencia:** makemigrations --check → No changes detected; migrate → 0002 OK; sqlmigrate 0002 muestra `CHECK (NOT ("foto" = ''))`; pytest → 119 passed; los tests usan tmp_path y no escribieron en private_media; prueba manual 6/6 ok (sin foto rechazado, foto visible en detalle, URL de la foto en incógnito redirige al login, editar conserva y reemplaza, .txt renombrado a .jpg rechazado, private_media/ con nombre UUID e ignorado por git).
 - **Commit:** 5 commits: spec, procesamiento y almacenamiento, integración en el CRUD, tests, ai-log.
+
+### 2026-12-11 10:10 — F4
+
+- **Fecha/hora (Lima):** 2026-12-11, 09:05–10:10
+- **Fase:** F4 · Búsqueda normalizada, filtro por tipo, paginación y CSS
+- **Herramienta:** Claude Project (Opus) · Claude Code (VS Code, PowerShell)
+- **Qué pedí:** a Claude Code, crear docs/specs/F4-busqueda.md e implementarla. Último commit de F3: 71468d5.
+- **Qué propuso la IA:** campo busqueda (nombres + apellidos en minúsculas y sin tildes) calculado en save(); migración 0003 con RunPython que rellena los contactos existentes; búsqueda por palabras, prefijo de DNI, teléfono y correo; filtro Clientes/Proveedores (AMBOS cuenta en los dos); paginación de 10; búsqueda enviada por POST y guardada en la sesión para que la URL solo lleve ?page=N; CSS local sin estilos en línea; 63 tests nuevos.
+- **Aceptado / Corregido / Descartado y por qué:**
+  - Decidido (Claude Project): búsqueda por POST + sesión en vez de ?q= para que el DNI no quede en la URL, el historial, los logs ni el Referer (regla R1). Trade-off: no se puede compartir una búsqueda por enlace.
+  - Decidido: save() sobrescrito para que busqueda se actualice por cualquier vía (formulario, servicio, consola, tests).
+  - Aceptado: la migración 0003 lleva su propia copia de la normalización (no depende de código que puede cambiar) y actualiza en lotes sin tocar updated_at; la búsqueda guardada en la sesión se revalida al leerla; palabras O correo en una sola condición.
+  - Descartado: que Claude Code escribiera la entrada de F4 en ai-log.md; la bitácora la escribo yo porque registra mis decisiones.
+  - Al README (MENOR): busqueda no se recorta a 210 caracteres (riesgo con PostgreSQL); queryset.update() no recalcula busqueda; :has() en CSS no funciona en navegadores antiguos.
+- **Evidencia:** makemigrations --check → No changes detected; migrate → 0003 OK; check → sin problemas; pytest → 182 passed; prueba manual: [5/5 ok (interfaz con estilos, "jose nunez" y "NÚÑEZ" encuentran a José Núñez, búsqueda por DNI sin DNI en la URL, filtro Proveedores, Limpiar)].
+- **Commit:** 6 commits: spec, búsqueda y migración, filtro y paginación, estilos, tests, ai-log.
