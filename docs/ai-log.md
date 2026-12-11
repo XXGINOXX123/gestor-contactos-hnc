@@ -148,3 +148,14 @@ Copia este bloque al final del archivo por cada evento real, en orden cronológi
   - Aceptado: los datos que el agente no pudo confirmar en archivos (recorte de la UI de la papelera, Ley N.º 29733, preguntas de comprensión) son reales y vienen de decisiones del chat o del contexto del proyecto.
 - **Evidencia:** pytest → 217 tests (pytest --collect-only cuenta 217; con -q doble no se ve el resumen); Select-String -CaseSensitive "TODO" → 0 coincidencias; .env.example con secrets.token_urlsafe en la línea 3; git status solo con README.md y .env.example; revisé que el README no contiene secretos.
 - **Commit:** 3 commits: README, .env.example, ai-log.
+
+### 2026-12-11 18:15 — F8
+
+- **Fecha/hora (Lima):** 2026-12-11, 17:25–18:15
+- **Fase:** F8 · Prueba en limpio, revisión de secretos y ZIP de entrega
+- **Herramienta:** Claude Project (Opus) para el checklist; la prueba la ejecuté yo sin Claude Code.
+- **Qué hice:** cloné el repositorio en C:\Temp y lo levanté siguiendo solo la sección 1 del README (venv, pip install -r requirements.txt, copy .env.example .env, SECRET_KEY con secrets.token_urlsafe(50) | clip, DEMO_PASSWORD, migrate, seed_demo, pytest, runserver). No necesité ningún paso fuera del README.
+- **Resultado:** migrate aplicó contacts 0001, 0002 y 0003; seed_demo → "Usuario demo creado: demo"; pytest → 217 passed in 18.96s; en el navegador: redirección al login, un login fallido y uno correcto, tres contactos creados con foto (uno tras corregir errores del formulario), búsquedas por POST (el log del servidor solo muestra /contactos/, sin el término buscado) y una eliminación con confirmación.
+- **Revisión de secretos:** git log --all --oneline -- .env db.sqlite3 → vacío (nunca se versionaron).
+- **Observación (MENOR):** el navegador pide /favicon.ico y recibe 404; no afecta al funcionamiento.
+- **Commit:** docs: registra F8 en ai-log. El ZIP se genera después con git archive desde ese commit.
